@@ -33,6 +33,19 @@ pairwise proxy tests against the sealed brief:
   shipments" fills [pain $/mo], LogiCo fills [peer], and
   "9 days" fills [time].
 
+Why the playbook close stays low-friction on a second read:
+"Want their playbook?" names a tangible asset the peer already
+used, so the reply costs the reader one word ("yes") and no
+calendar commitment, unlike "book a call" or "worth a chat?".
+It also keeps the peer as the hero - the sender merely passes
+along what worked - which reads as a favour rather than a
+pitch, and it survives forwarding: a colleague who receives
+the subject second-hand still knows exactly what is on offer.
+That is why the close is repeated verbatim in the example
+instead of being paraphrased; the check below pins both the
+wording and its two appearances so a future edit cannot
+quietly soften it into a vaguer ask.
+
 Measured before applying: tournament winner among six
 finalists, then this tightened variant beat that winner both
 ways (margin 1/1), the runner-up both ways (margin 2/2), and
@@ -75,8 +88,19 @@ def check(text):
         assert slot not in example, slot
     for fill in EXAMPLE_FILLS:
         assert fill in example, fill
-    assert formula.count("Want their playbook?") == 1
-    assert example.count("Want their playbook?") == 1
+    # The example must mirror the formula slot for slot, in order:
+    # name, trigger, priced pain, peer, then timeframe. A fill that
+    # drifts out of sequence breaks the reusability the brief rewards.
+    positions = [example.index(fill) for fill in EXAMPLE_FILLS]
+    assert positions == sorted(positions), "example fills out of slot order"
+    # No placeholder may survive into the filled example.
+    assert "[" not in example and "]" not in example, "unfilled slot left"
+    # Each structural phrase appears exactly twice: once in the
+    # formula, once in its filled example - never more, never less.
+    for phrase in ("usually means", "fixed it in", "Want their playbook?"):
+        assert text.count(phrase) == 2, phrase
+        assert formula.count(phrase) == 1, phrase
+        assert example.count(phrase) == 1, phrase
     assert chr(10) not in text and chr(13) not in text, "one line only"
     assert text == " ".join(text.split()), "single spaces, no padding"
     assert all(32 <= ord(ch) != 127 for ch in text), "no control characters"
